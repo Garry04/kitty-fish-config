@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Installs this kitty + fish (+ starship prompt) config into ~/.config,
+# Installs this kitty + fish (+ starship prompt) config and a PipeWire
+# resampling tweak into ~/.config,
 # plus the packages it uses on CachyOS/Arch.
 # Anything it replaces is moved to ~/.config-backup-<date>/ first.
 #   curl -fsSL https://raw.githubusercontent.com/Garry04/kitty-fish-config/main/install.sh | bash
@@ -76,9 +77,16 @@ echo "Installing starship prompt config"
 backup "$CFG/starship.toml"
 cp "$SRC/starship/starship.toml" "$CFG/starship.toml"
 
+echo "Installing PipeWire resample-quality tweak"
+for d in client.conf.d pipewire-pulse.conf.d; do
+    backup "$CFG/pipewire/$d/10-resample-quality.conf"
+    mkdir -p "$CFG/pipewire/$d"
+    cp "$SRC/pipewire/$d/10-resample-quality.conf" "$CFG/pipewire/$d/"
+done
+
 if [[ -d "$BACKUP" ]]; then echo "Your old files are in $BACKUP"; fi
 
 if command -v fish >/dev/null && [[ "$(basename "${SHELL:-}")" != fish ]]; then
     echo "Make fish your login shell:  chsh -s $(command -v fish)"
 fi
-echo "Done. Open a new kitty window."
+echo "Done. Open a new kitty window. The audio tweak applies after logging out and back in."

@@ -1,6 +1,6 @@
 # kitty + fish config
 
-My terminal setup: kitty, fish and a minimal black-and-white starship prompt.
+My terminal setup: kitty, fish and a minimal black-and-white starship prompt, plus a small PipeWire audio-quality tweak.
 
 ## Install
 
@@ -30,4 +30,5 @@ Then make fish your shell with `chsh -s $(which fish)` and open a new kitty wind
 | `fish/conf.d/ls_on_cd.fish` | lists the folder after every `cd` |
 | `fish/functions/lss.fish` | `lss`: sizes of everything in the folder, biggest last |
 | `fish/functions/psp.fish` | `psp`: fuzzy-pick processes to kill |
+| `pipewire/*/10-resample-quality.conf` | higher-quality audio resampling (quality 9 instead of 4) for all apps; applies after logging out and back in |
 | `starship/starship.toml` | folder + arrow on the left; git, duration, time on the right |
