@@ -1,0 +1,108 @@
+# Starship prompt matched to the ActivSpot desktop (ShellTheme.qml).
+# Lean: folder + arrow on the left, everything else on the right edge.
+#
+#   dotfiles ❯                              master !2 ?1 · 4.2s · 14:32
+#
+# Black & white; colour only for problems (warnRed errors / read-only,
+# warnOrange git ops). Palette from qs_colors.json / ShellTheme:
+#   text   #cccccc   ShellTheme.mono
+#   bright #e6e6e6   the folder name
+#   dim    #707070   overlay1, secondary bits
+#   faint  #4a4a4a   separators (same as fish's autosuggestion grey)
+#   red    #e8555c   ShellTheme.warnRed
+#   orange #ff9f43   ShellTheme.warnOrange
+
+add_newline = true
+palette = "activspot"
+
+format = "$directory$python$character"
+right_format = "$git_branch$git_commit$git_status$git_state$cmd_duration$jobs$status$time"
+
+[palettes.activspot]
+text = "#cccccc"
+bright = "#e6e6e6"
+dim = "#707070"
+faint = "#4a4a4a"
+red = "#e8555c"
+orange = "#ff9f43"
+
+[character]
+success_symbol = "[❯](bright)"
+error_symbol = "[❯](red)"
+vimcmd_symbol = "[❮](dim)"
+
+[directory]
+truncation_length = 1
+truncate_to_repo = true
+truncation_symbol = ""
+home_symbol = "~"
+read_only = " 󰌾"
+read_only_style = "fg:red"
+style = "bold fg:bright"
+format = "[$path]($style)[$read_only]($read_only_style) "
+
+[git_branch]
+symbol = ""
+truncation_length = 24
+truncation_symbol = "…"
+style = "fg:text"
+format = "[$branch(:$remote_branch)]($style)"
+
+# detached HEAD: git_branch hides, the short hash stands in for it
+[git_commit]
+only_detached = true
+format = "[$hash$tag](fg:text)"
+
+[git_status]
+style = "fg:dim"
+format = "([$all_status$ahead_behind]($style))[ · ](fg:faint)"
+conflicted = "[ =$count](fg:red)"
+ahead = " ↑$count"
+behind = " ↓$count"
+diverged = " ↕↑$ahead_count↓$behind_count"
+untracked = " ?$count"
+stashed = " ≡$count"
+modified = " !$count"
+staged = " +$count"
+renamed = " »$count"
+deleted = " ×$count"
+up_to_date = ""
+
+[git_state]
+style = "fg:orange"
+format = "[$state( $progress_current/$progress_total)]($style)[ · ](fg:faint)"
+
+[python]
+# only when a virtualenv is active
+detect_extensions = []
+detect_files = []
+style = "fg:dim"
+format = "[\\($virtualenv\\)]($style) "
+
+# Every right-side module ends in a faint " · "; the time is always last,
+# so there's never a dangling separator (git_status closes the git part)
+[cmd_duration]
+min_time = 2000
+style = "fg:dim"
+format = "[$duration]($style)[ · ](fg:faint)"
+show_notifications = false
+
+[jobs]
+symbol = "&"
+style = "fg:dim"
+format = "[$symbol$number]($style)[ · ](fg:faint)"
+
+[status]
+disabled = false
+style = "fg:red"
+symbol = "✗"
+format = "[$symbol$status]($style)[ · ](fg:faint)"
+
+[time]
+disabled = false
+time_format = "%H:%M"
+style = "fg:dim"
+format = "[$time]($style)"
+
+[package]
+disabled = true
