@@ -1,3 +1,7 @@
+# Same PATH additions CachyOS's default fish config makes (this file replaces it)
+fish_add_path -g ~/.local/bin ~/.cargo/bin
+test -f ~/.fish_profile; and source ~/.fish_profile
+
 if status is-interactive
     # No greeting
     set fish_greeting

@@ -6,22 +6,54 @@
 set -euo pipefail
 
 REPO=https://github.com/Garry04/kitty-fish-config
+PKGS=(kitty fish starship eza bat fzf psmisc ttf-jetbrains-mono-nerd)
+
+if [[ $EUID -eq 0 ]]; then
+    echo "Run this as your normal user, not root/sudo (it asks for sudo itself)." >&2
+    exit 1
+fi
+
 CFG=${XDG_CONFIG_HOME:-$HOME/.config}
 BACKUP=$HOME/.config-backup-$(date +%Y%m%d-%H%M%S)
 
-# Run from a clone, or download the repo when piped through curl
-SRC=$(cd "$(dirname "${BASH_SOURCE[0]:-.}")" 2>/dev/null && pwd || true)
-if [[ ! -f "$SRC/kitty/kitty.conf" ]]; then
+# Run from a clone: use the files next to this script. Piped through curl
+# (no script file): always download, never pick up files from the current folder.
+SRC=
+if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
+    SRC=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+    [[ -f "$SRC/kitty/kitty.conf" && -f "$SRC/fish/config.fish" ]] || SRC=
+fi
+if [[ -z "$SRC" ]]; then
     SRC=$(mktemp -d)
     trap 'rm -rf "$SRC"' EXIT
     echo "Downloading $REPO ..."
     curl -fsSL "$REPO/archive/refs/heads/main.tar.gz" | tar -xz -C "$SRC" --strip-components=1
+    [[ -f "$SRC/kitty/kitty.conf" ]] || { echo "Download failed." >&2; exit 1; }
 fi
 
-backup() {  # backup <path>
+# --- packages ---------------------------------------------------------------
+if command -v pacman >/dev/null; then
+    echo "Installing packages (CachyOS/Arch): ${PKGS[*]}"
+    # pacman's prompts must read the terminal: under curl | bash, stdin is this script
+    if { : </dev/tty; } 2>/dev/null && sudo pacman -S --needed "${PKGS[@]}" </dev/tty; then
+        fc-cache -f >/dev/null 2>&1 || true
+    else
+        echo "Packages not installed. Install them later with:"
+        echo "  sudo pacman -S --needed ${PKGS[*]}"
+        echo "(if pacman says a package wasn't found, run 'sudo pacman -Syu' first)"
+    fi
+else
+    echo "Not on Arch/CachyOS, install these yourself: ${PKGS[*]}"
+    echo "  (starship: https://starship.rs, font: JetBrains Mono Nerd Font)"
+fi
+echo
+
+# --- config -----------------------------------------------------------------
+backup() {  # backup <path>: move it under $BACKUP, keeping its path relative to ~/.config
     [[ -e "$1" || -L "$1" ]] || return 0
-    mkdir -p "$BACKUP/$(dirname "${1#$CFG/}")"
-    mv "$1" "$BACKUP/${1#$CFG/}"
+    local rel=${1#"$CFG"/}
+    mkdir -p "$BACKUP/$(dirname "$rel")"
+    mv "$1" "$BACKUP/$rel"
     echo "  backed up $1"
 }
 
@@ -30,13 +62,12 @@ backup "$CFG/kitty"
 mkdir -p "$CFG/kitty"
 cp -r "$SRC/kitty/." "$CFG/kitty/"
 
-echo "Installing fish config (your fish_variables / history are kept)"
-mkdir -p "$CFG/fish/conf.d" "$CFG/fish/functions"
+echo "Installing fish config (fish_variables, history and other functions are kept)"
 backup "$CFG/fish/config.fish"
 for f in "$SRC"/fish/conf.d/* "$SRC"/fish/functions/*; do
-    rel=${f#$SRC/fish/}
-    backup "$CFG/fish/$rel"
+    backup "$CFG/fish/${f#"$SRC"/fish/}"
 done
+mkdir -p "$CFG/fish/conf.d" "$CFG/fish/functions"
 cp "$SRC/fish/config.fish" "$CFG/fish/"
 cp "$SRC"/fish/conf.d/* "$CFG/fish/conf.d/"
 cp "$SRC"/fish/functions/* "$CFG/fish/functions/"
@@ -45,20 +76,9 @@ echo "Installing starship prompt config"
 backup "$CFG/starship.toml"
 cp "$SRC/starship/starship.toml" "$CFG/starship.toml"
 
-[[ -d "$BACKUP" ]] && echo "Old files saved in $BACKUP"
+if [[ -d "$BACKUP" ]]; then echo "Your old files are in $BACKUP"; fi
 
-PKGS=(kitty fish starship eza bat fzf psmisc ttf-jetbrains-mono-nerd)
-if command -v pacman >/dev/null; then
-    echo
-    echo "Installing packages (CachyOS/Arch): ${PKGS[*]}"
-    # pacman's prompts read from the terminal, since stdin is this script under curl | bash
-    sudo pacman -S --needed "${PKGS[@]}" </dev/tty
-    fc-cache -f >/dev/null 2>&1 || true
-else
-    echo
-    echo "Not on Arch/CachyOS: install these yourself: ${PKGS[*]}"
-    echo "  (starship: https://starship.rs, font: JetBrains Mono Nerd Font)"
-fi
-command -v fish >/dev/null && [[ "$(basename "${SHELL:-}")" != fish ]] && \
+if command -v fish >/dev/null && [[ "$(basename "${SHELL:-}")" != fish ]]; then
     echo "Make fish your login shell:  chsh -s $(command -v fish)"
+fi
 echo "Done. Open a new kitty window."
