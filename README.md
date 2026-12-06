@@ -11,13 +11,9 @@ curl -fsSL https://raw.githubusercontent.com/Garry04/kitty-fish-config/main/inst
 Or clone it and run `./install.sh`. Anything it replaces is moved to
 `~/.config-backup-<date>/` first, and your `fish_variables` and history are left alone.
 
-It needs these (the installer tells you which ones are missing):
-`kitty fish starship eza bat fzf` and the **JetBrains Mono Nerd Font**.
-
-```bash
-# Arch
-sudo pacman -S kitty fish starship eza bat fzf ttf-jetbrains-mono-nerd
-```
+On CachyOS/Arch it also installs what the config uses (asks before installing):
+`kitty fish starship eza bat fzf psmisc ttf-jetbrains-mono-nerd`.
+On other distros it lists them for you to install.
 
 Then make fish your shell with `chsh -s $(which fish)` and open a new kitty window.
 

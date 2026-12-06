@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Installs this kitty + fish (+ starship prompt) config into ~/.config.
+# Installs this kitty + fish (+ starship prompt) config into ~/.config,
+# plus the packages it uses on CachyOS/Arch.
 # Anything it replaces is moved to ~/.config-backup-<date>/ first.
 #   curl -fsSL https://raw.githubusercontent.com/Garry04/kitty-fish-config/main/install.sh | bash
 set -euo pipefail
@@ -46,15 +47,17 @@ cp "$SRC/starship/starship.toml" "$CFG/starship.toml"
 
 [[ -d "$BACKUP" ]] && echo "Old files saved in $BACKUP"
 
-missing=()
-for c in kitty fish starship eza bat fzf; do command -v "$c" >/dev/null || missing+=("$c"); done
-fc-list : family 2>/dev/null | grep -qi "JetBrainsMono Nerd" || missing+=("JetBrains Mono Nerd Font")
-if ((${#missing[@]})); then
+PKGS=(kitty fish starship eza bat fzf psmisc ttf-jetbrains-mono-nerd)
+if command -v pacman >/dev/null; then
     echo
-    echo "Not installed yet: ${missing[*]}"
-    echo "  Arch:   sudo pacman -S kitty fish starship eza bat fzf ttf-jetbrains-mono-nerd"
-    echo "  Fedora: sudo dnf install kitty fish eza bat fzf  (starship: https://starship.rs)"
-    echo "  Debian/Ubuntu: sudo apt install kitty fish bat fzf eza  (starship: https://starship.rs)"
+    echo "Installing packages (CachyOS/Arch): ${PKGS[*]}"
+    # pacman's prompts read from the terminal, since stdin is this script under curl | bash
+    sudo pacman -S --needed "${PKGS[@]}" </dev/tty
+    fc-cache -f >/dev/null 2>&1 || true
+else
+    echo
+    echo "Not on Arch/CachyOS: install these yourself: ${PKGS[*]}"
+    echo "  (starship: https://starship.rs, font: JetBrains Mono Nerd Font)"
 fi
 command -v fish >/dev/null && [[ "$(basename "${SHELL:-}")" != fish ]] && \
     echo "Make fish your login shell:  chsh -s $(command -v fish)"
