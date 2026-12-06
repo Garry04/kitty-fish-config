@@ -15,6 +15,9 @@ On CachyOS/Arch it also installs what the config uses (asks before installing):
 `kitty fish starship eza bat fzf psmisc wl-clipboard ttf-jetbrains-mono-nerd`.
 On other distros it lists them for you to install.
 
+On KDE it then asks whether to make kitty the default terminal (Ctrl+Alt+T and
+"Open terminal here"). Enter or `y` says yes.
+
 Then make fish your shell with `chsh -s $(which fish)` and open a new kitty window.
 
 ## What's in it
