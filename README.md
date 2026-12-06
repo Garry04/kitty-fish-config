@@ -20,6 +20,36 @@ On KDE it then asks whether to make kitty the default terminal (Ctrl+Alt+T and
 
 Then make fish your shell with `chsh -s $(which fish)` and open a new kitty window.
 
+## Commands
+
+| Command | What it does |
+|---|---|
+| `ls` | lists files with icons (eza) |
+| `ll` | detailed list with sizes, dates and each file's git status |
+| `la` | like `ll`, but shows hidden files too |
+| `lt` | tree view of the folder, two levels deep |
+| `lss` | size of everything in the folder in MB, biggest last. Good for finding what's eating disk space |
+| `psp` | searchable list of running processes: type to filter, Tab to pick several, Enter to kill them. If one won't close it offers to force-kill it. `psp KILL` force-kills straight away |
+| `cat file` | shows the file with syntax highlighting and line numbers (bat). It falls back to plain output when piped |
+| `clear` | clears the screen *and* the scrollback. Plain `clear` leaves old output you can scroll back to in kitty. `celar` and `claer` are typo catchers |
+| `pac name` | installs a package (`sudo pacman -S`). `pamcan` is a typo catcher for `pacman` |
+| `paci name` | details about an installed package: version, size, what depends on it |
+| `journal` | this boot's system errors, for when something broke |
+| `convert` | runs ImageMagick 7's `magick` (the old `convert` name is deprecated) |
+| `ssh host` | uses kitty's ssh, which brings kitty's features (colours, clipboard, shell integration) to the remote machine |
+
+Changing folder with `cd` lists its contents automatically.
+
+## Shortcuts
+
+| Keys | What it does |
+|---|---|
+| Ctrl+C | copies when text is selected, otherwise stops the running command as usual |
+| Ctrl+F | searches the terminal output. Up/Down jumps between matches, Tab switches to regex, Esc closes |
+| Ctrl+Shift+←/→ | selects the command you're typing word by word (↑/↓ selects to the start/end). Ctrl+C copies the selection, Backspace deletes it |
+| Ctrl+ + / − / 0 | zooms the text in, out, back to normal |
+| Page Up / Page Down | scrolls the output a page at a time |
+
 ## What's in it
 
 | | |
