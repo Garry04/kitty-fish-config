@@ -12,7 +12,7 @@ Or clone it and run `./install.sh`. Anything it replaces is moved to
 `~/.config-backup-<date>/` first, and your `fish_variables` and history are left alone.
 
 On CachyOS/Arch it also installs what the config uses (asks before installing):
-`kitty fish starship eza bat fzf psmisc ttf-jetbrains-mono-nerd`.
+`kitty fish starship eza bat fzf psmisc wl-clipboard ttf-jetbrains-mono-nerd`.
 On other distros it lists them for you to install.
 
 Then make fish your shell with `chsh -s $(which fish)` and open a new kitty window.

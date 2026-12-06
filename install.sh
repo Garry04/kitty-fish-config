@@ -7,7 +7,7 @@
 set -euo pipefail
 
 REPO=https://github.com/Garry04/kitty-fish-config
-PKGS=(kitty fish starship eza bat fzf psmisc ttf-jetbrains-mono-nerd)
+PKGS=(kitty fish starship eza bat fzf psmisc wl-clipboard ttf-jetbrains-mono-nerd)
 
 if [[ $EUID -eq 0 ]]; then
     echo "Run this as your normal user, not root/sudo (it asks for sudo itself)." >&2
